@@ -113,9 +113,10 @@ function renderStudio() {
   $('freeRow').hidden = !(on && srv.staff); $('freeChk').checked = freeOn();
   box.classList.toggle('off', !on);
   box.textContent = !on ? studioReason() : freeOn() ? `สร้างฟรี (${srv.role === 'admin' ? 'Admin' : 'Dev'}) ไม่หักเพชร ไม่มีเพดานต่อวัน`
-    : `ราคา: ภาพ Master ${price('chibi')} 💎 · sprite sheet ${price('sheet')} 💎 · แก้ท่าละ ${price('edit')} 💎` + (srv.daily_cap != null ? ` · วันนี้ใช้ไป ${srv.today || 0}/${srv.daily_cap} งาน` : '') +
+    : `ราคา: ภาพ Master ${price('chibi')} 💎` + (srv.clean ? ` · ลดรายละเอียด ${price('clean')} 💎` : '') + ` · sprite sheet ${price('sheet')} 💎 · แก้ท่าละ ${price('edit')} 💎` + (srv.daily_cap != null ? ` · วันนี้ใช้ไป ${srv.today || 0}/${srv.daily_cap} งาน` : '') +
       ` · มี ${srv.diamond || 0} 💎 · ถ้าสร้างไม่สำเร็จ คืนเพชรให้อัตโนมัติ`;
   for (const id of ['goMaster', 'reMaster', 'goSheet', 'reSheet']) $(id).disabled = !on;
+  $('goClean').disabled = !on || !srv.clean || (S.masters || []).length >= 3;   // v77.4 (SQL 021)
   syncSel(); setSpent();
 }
 function setSpent() { $('spent').textContent = (freeOn() ? 'สร้างฟรี' : `ใช้ไปแล้วสำหรับตัวนี้ ${usedDia} 💎 · เหลือ ${(srv && srv.diamond) || 0} 💎`) + (staffUsd() ? ` · ค่าใช้จ่ายจริง ${fmtUsd(usedUsd)}` : ''); }
@@ -279,7 +280,7 @@ for (const el of document.querySelectorAll('.slot')) {
     const f = input.files && input.files[0]; input.value = ''; if (!f) return;
     S.photos[slot] = await photoFrom(f);
     el.querySelector('img').src = urlOf(S.photos[slot]); el.classList.add('has');
-    S.master = null; S.cut = null; hideFrom(2);
+    S.master = null; S.masters = []; S.cut = null; hideFrom(2);
   });
   el.querySelector('.x').onclick = (e) => { e.preventDefault(); e.stopPropagation(); delete S.photos[slot]; el.classList.remove('has'); el.querySelector('img').removeAttribute('src'); hideFrom(2); };
 }
@@ -293,20 +294,47 @@ async function makeMaster(chained = false) {
     S.bg = share > 0.06 ? 'magenta' : 'green';
     const f0 = fields();
     const r = await studioRun('chibi', photos, { bg: S.bg, persona: f0.persona.slice(0, 200), body: f0.body, ...(f0.request ? { request: f0.request } : {}) }, signal);
-    S.master = r.png; S.cut = null;
-    $('masterImg').src = urlOf(r.png);
-    $('masterInfo').textContent = paidText(r) + `พื้นหลัง sprite sheet จะใช้สี${S.bg === 'magenta' ? 'ชมพู (ตัวละครมีสีเขียวมาก)' : 'เขียว'}`;
-    hideFrom(3); show('step2');
+    S.masters = [r.png]; S.master = r.png; S.cut = null;
+    showMasters(paidText(r));
     return true;
   }, { long: true });
 }
+// v77.4 (owner): up to 3 Master pictures (1 = Master, 2 / 3 = the one before with less detail), all kept; the sheet is made
+// from the one picked
+const MASTER_NAME = (i) => (i === 0 ? 'แบบ 1' : i === 1 ? 'แบบ 2 คลีนขึ้น' : 'แบบ 3 คลีนที่สุด');
+function showMasters(paid = '') {
+  const list = S.masters || [], idx = Math.max(0, list.indexOf(S.master)), box = $('masters');
+  box.textContent = ''; box.hidden = list.length < 2;
+  list.forEach((b, i) => {
+    const f = document.createElement('figure'); f.className = i === idx ? 'on' : '';
+    f.innerHTML = '<img alt=""><figcaption></figcaption>'; f.querySelector('img').src = urlOf(b); f.querySelector('figcaption').textContent = MASTER_NAME(i) + (i === idx ? ' ✓' : '');
+    f.onclick = () => { if (S.master !== b) { S.master = b; S.cut = null; showMasters(); } };
+    box.appendChild(f);
+  });
+  $('masterImg').src = urlOf(S.master);
+  $('masterInfo').textContent = paid + (list.length > 1 ? `เลือก${MASTER_NAME(idx)}อยู่ · ` : '') + `พื้นหลัง sprite sheet จะใช้สี${S.bg === 'magenta' ? 'ชมพู (ตัวละครมีสีเขียวมาก)' : 'เขียว'}`;
+  $('goClean').textContent = list.length < 3 ? `ลดรายละเอียด (ทำแบบ ${list.length + 1})` : 'ลดรายละเอียด (ครบ 3 แบบแล้ว)';
+  renderStudio(); hideFrom(3); show('step2');
+}
+$('goClean').onclick = () => {
+  if (!needDia(price('clean')) || !confirm(diaAsk(price('clean'), 'ลดรายละเอียดของภาพ Master ล่าสุด (ภาพเดิมยังเก็บไว้ให้เลือก)', ['clean']) + '\nใช้เวลา 30-90 วินาที เปิดหน้าจอค้างไว้\n\nทำต่อไหม?')) return;
+  busy('กำลังวาดภาพ Master ให้คลีนขึ้น (ประมาณ 30-90 วินาที)…', async (signal) => {
+    const list = S.masters || [];
+    if (!list.length) throw new AppError('ยังไม่มีภาพ Master');
+    if (list.length >= 3) throw new AppError('ลดรายละเอียดได้ 2 ครั้ง (มีภาพครบ 3 แบบแล้ว)');
+    const r = await studioRun('clean', [list[list.length - 1]], { bg: S.bg }, signal);
+    list.push(r.png); S.masters = list; S.master = r.png; S.cut = null;
+    showMasters(paidText(r));
+  }, { long: true });
+};
 // v62.1: "สร้างภาพเคลื่อนไหว" = Master, then the sprite sheet right away (one cost question for both)
 async function makeAll() {
   const n = price('chibi') + price('sheet');
   if (!needDia(n) || !confirm(diaAsk(n, freeOn() ? 'สร้างภาพเคลื่อนไหว: ภาพ Master แล้วต่อด้วย sprite sheet' : `สร้างภาพเคลื่อนไหว: ภาพ Master (${price('chibi')} 💎) แล้วต่อด้วย sprite sheet (${price('sheet')} 💎)\nรวม`, ['chibi', 'sheet']) + '\nใช้เวลารวม 2-4 นาที เปิดหน้าจอค้างไว้\n\nทำต่อไหม?')) return;
   if (await makeMaster(true)) await makeSheet(true);
 }
-$('goMaster').onclick = () => makeAll();
+// v77.4 (owner): stop after the Master so it can be checked (and made cleaner) before the sheet
+$('goMaster').onclick = () => { if (needDia(price('chibi')) && confirm(diaAsk(price('chibi'), 'สร้างภาพ Master', ['chibi']) + '\nใช้เวลา 30-90 วินาที เปิดหน้าจอค้างไว้\n\nทำต่อไหม?')) makeMaster(false); };
 $('reMaster').onclick = () => { if (needDia(price('chibi')) && confirm(diaAsk(price('chibi'), 'สร้างภาพ Master ใหม่', ['chibi']) + '\n\nทำต่อไหม?')) makeMaster(false); };
 
 // ---------- step 2 -> sheet -> cut ----------

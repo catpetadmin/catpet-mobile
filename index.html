@@ -70,14 +70,16 @@
     <label>ประเภทตัว (ท่าเดินและท่าต่างๆ จะทำตามนี้)<select id="fBody"><option value="auto">ให้ AI ดูจากรูปเอง</option><option value="biped">คน / ตัวละครสองขา</option><option value="quadruped">สัตว์สี่ขา (หมา แมว ฯลฯ)</option><option value="aquatic">ปลา / สัตว์น้ำ (ว่ายแทนเดิน)</option><option value="flying">นก / สัตว์ที่บินได้</option></select></label>
     <label>ขอแก้จากรูปต้นฉบับ (เว้นว่างได้) เช่น ไม่ใส่หมวก ไม่ถืออาวุธ เปลี่ยนเป็นผู้หญิง<textarea id="fRequest" maxlength="300" rows="2" placeholder="e.g. no hat, no weapon, make it a girl"></textarea></label>
     <p class="muted small">"สร้างภาพเคลื่อนไหว" = สร้างภาพ Master แล้วต่อด้วย sprite sheet ทันที รวม 2-4 นาที เปิดหน้าจอค้างไว้</p>
-    <div class="row end"><button class="btn primary" id="goMaster" type="button">สร้างภาพเคลื่อนไหว</button></div>
+    <div class="row end"><button class="btn primary" id="goMaster" type="button">สร้างภาพ Master</button></div>
   </section>
 
   <section class="card step" id="step2" hidden>
-    <h2><span class="num">2</span> ภาพ Master</h2>
+    <h2><span class="num">2</span> เลือกภาพ Master ก่อนสร้าง sprite sheet</h2>
+    <p class="muted small">ทุกท่าวาดตามภาพที่เลือก · "ลดรายละเอียด" = วาดภาพล่าสุดใหม่ให้คลีนขึ้น ภาพเดิมยังเก็บไว้ให้เลือก</p>
+    <div class="masters" id="masters" hidden></div>
     <div class="bigImg"><img id="masterImg" alt="ภาพ Master"></div>
     <p class="muted small" id="masterInfo"></p>
-    <div class="row end"><button class="btn" id="reMaster" type="button">สร้าง Master ใหม่</button><button class="btn primary" id="goSheet" type="button">สร้าง sprite sheet</button></div>
+    <div class="row end"><button class="btn" id="reMaster" type="button">สร้าง Master ใหม่</button><button class="btn" id="goClean" type="button">ลดรายละเอียด</button><button class="btn primary" id="goSheet" type="button">สร้าง sprite sheet จากภาพที่เลือก</button></div>
   </section>
 
   <section class="card step" id="step3" hidden>
