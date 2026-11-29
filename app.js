@@ -302,16 +302,33 @@ async function makeMaster(chained = false) {
 // v77.4 (owner): up to 3 Master pictures (1 = Master, 2 / 3 = the one before with less detail), all kept; the sheet is made
 // from the one picked
 const MASTER_NAME = (i) => (i === 0 ? 'แบบ 1' : i === 1 ? 'แบบ 2 คลีนขึ้น' : 'แบบ 3 คลีนที่สุด');
+// v78 (Summon look): the Master on its flat green / magenta background is shown see-through (display only; the file sent on is unchanged)
+function keyed(img, blob) {
+  const url = urlOf(blob); img.src = url;
+  const bg = S.bg, im = new Image();
+  im.onload = () => {
+    try {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height), q = d.data, mag = bg === 'magenta';
+      const k = (i) => (mag ? Math.min(q[i], q[i + 2]) - q[i + 1] : q[i + 1] - Math.max(q[i], q[i + 2]));
+      if (q[3] < 10 || k(0) < 90) return;
+      for (let i = 0; i < q.length; i += 4) { const v = k(i); if (v > 90) q[i + 3] = 0; else if (v > 30) { q[i + 3] = Math.round(255 * (90 - v) / 60); if (!mag) q[i + 1] = Math.max(q[i], q[i + 2]); } }
+      x.putImageData(d, 0, 0); if (img.src === url) img.src = c.toDataURL('image/png');
+    } catch (e) {}
+  };
+  im.src = url;
+}
 function showMasters(paid = '') {
   const list = S.masters || [], idx = Math.max(0, list.indexOf(S.master)), box = $('masters');
   box.textContent = ''; box.hidden = list.length < 2;
   list.forEach((b, i) => {
     const f = document.createElement('figure'); f.className = i === idx ? 'on' : '';
-    f.innerHTML = '<img alt=""><figcaption></figcaption>'; f.querySelector('img').src = urlOf(b); f.querySelector('figcaption').textContent = MASTER_NAME(i) + (i === idx ? ' ✓' : '');
+    f.innerHTML = '<div class="mc"><img alt=""></div><figcaption></figcaption>'; keyed(f.querySelector('img'), b); f.querySelector('figcaption').textContent = MASTER_NAME(i) + (i === idx ? ' ✓' : '');   // v78: a small summon card
     f.onclick = () => { if (S.master !== b) { S.master = b; S.cut = null; showMasters(); } };
     box.appendChild(f);
   });
-  $('masterImg').src = urlOf(S.master);
+  keyed($('masterImg'), S.master);
   $('masterInfo').textContent = paid + (list.length > 1 ? `เลือก${MASTER_NAME(idx)}อยู่ · ` : '') + `พื้นหลัง sprite sheet จะใช้สี${S.bg === 'magenta' ? 'ชมพู (ตัวละครมีสีเขียวมาก)' : 'เขียว'}`;
   $('goClean').textContent = list.length < 3 ? `ลดรายละเอียด (ทำแบบ ${list.length + 1})` : 'ลดรายละเอียด (ครบ 3 แบบแล้ว)';
   renderStudio(); hideFrom(3); show('step2');

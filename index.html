@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3d6df2">
+<meta name="theme-color" content="#2a1440">
 <meta name="referrer" content="no-referrer">
-<title>CatPet มือถือ</title>
+<title>CatPet Summon</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="summon">
 <header class="top">
   <img src="icon.png" alt="" class="logo">
-  <div><h1>CatPet มือถือ</h1><p class="muted small" id="who">สร้างน้องจากรูป แล้วส่งขึ้นออนไลน์ให้คอมดึงไปใช้</p></div>
+  <div><h1>✦ CatPet Summon ✦</h1><p class="muted small" id="who">Summon น้องจากรูป แล้วส่งขึ้นออนไลน์ให้คอมดึงไปใช้</p></div>
   <button class="linkBtn" id="logoutBtn" type="button" hidden>ออกจากระบบ</button>
 </header>
 
@@ -53,13 +54,14 @@
   </section>
 
   <section class="card step" id="step1" hidden>
-    <h2><span class="num">1</span> ถ่ายรูปต้นแบบ และรายละเอียดน้อง</h2>
-    <div class="slots">
-      <label class="slot" data-slot="front"><input type="file" accept="image/*" hidden><img alt=""><span>หน้า</span><button class="x" type="button" aria-label="เอาออก">×</button></label>
+    <h2>ข้อมูลน้อง</h2>
+    <!-- v78: the summon card (front photo); side / back in the small slots -->
+    <label class="slot card" data-slot="front"><input type="file" accept="image/*" hidden><img alt=""><span>แตะ + เพื่อถ่ายหรือเลือกรูป</span><button class="x" type="button" aria-label="เอาออก">×</button></label>
+    <div class="more"><span class="small"><b>รูปมุมอื่น</b> ไม่บังคับ ช่วยให้ท่าทางแม่นขึ้น</span>
       <label class="slot" data-slot="side"><input type="file" accept="image/*" hidden><img alt=""><span>ข้าง</span><button class="x" type="button" aria-label="เอาออก">×</button></label>
       <label class="slot" data-slot="back"><input type="file" accept="image/*" hidden><img alt=""><span>หลัง</span><button class="x" type="button" aria-label="เอาออก">×</button></label>
     </div>
-    <p class="muted small">แตะช่องเพื่อถ่ายหรือเลือกรูป · ภาษาอังกฤษจะได้ผลแม่นกว่า · ช่องที่เว้นว่างจะใช้ค่าในช่องจางๆ</p>
+    <p class="muted small">ภาษาอังกฤษจะได้ผลแม่นกว่า · ช่องที่เว้นว่างจะใช้ค่าในช่องจางๆ</p>
     <label>ชื่อน้อง<input id="fName" maxlength="40" placeholder="ตั้งชื่อก่อนส่งขึ้นออนไลน์"></label>
     <div class="grid2">
       <label>ของกิน (FOOD)<input id="fFood" maxlength="120" placeholder="a small fish"></label>
@@ -69,21 +71,21 @@
     <label>นิสัย / บุคลิก (PERSONALITY) เว้นว่างได้<input id="fPersona" maxlength="200" placeholder="e.g. always sleepy with half-closed eyes"></label>
     <label>ประเภทตัว (ท่าเดินและท่าต่างๆ จะทำตามนี้)<select id="fBody"><option value="auto">ให้ AI ดูจากรูปเอง</option><option value="biped">คน / ตัวละครสองขา</option><option value="quadruped">สัตว์สี่ขา (หมา แมว ฯลฯ)</option><option value="aquatic">ปลา / สัตว์น้ำ (ว่ายแทนเดิน)</option><option value="flying">นก / สัตว์ที่บินได้</option></select></label>
     <label>ขอแก้จากรูปต้นฉบับ (เว้นว่างได้) เช่น ไม่ใส่หมวก ไม่ถืออาวุธ เปลี่ยนเป็นผู้หญิง<textarea id="fRequest" maxlength="300" rows="2" placeholder="e.g. no hat, no weapon, make it a girl"></textarea></label>
-    <p class="muted small">"สร้างภาพเคลื่อนไหว" = สร้างภาพ Master แล้วต่อด้วย sprite sheet ทันที รวม 2-4 นาที เปิดหน้าจอค้างไว้</p>
-    <div class="row end"><button class="btn primary" id="goMaster" type="button">สร้างภาพ Master</button></div>
+    <p class="muted small">"Summon" = สร้างภาพ Master ให้เลือกก่อน (30-90 วินาที) แล้วค่อยสร้างท่าทางของน้อง · เปิดหน้าจอค้างไว้ระหว่างรอ</p>
+    <div class="row end"><button class="btn primary" id="goMaster" type="button">✦ Summon ✦</button></div>
   </section>
 
   <section class="card step" id="step2" hidden>
-    <h2><span class="num">2</span> เลือกภาพ Master ก่อนสร้าง sprite sheet</h2>
+    <h2>เลือกภาพ Master</h2>
     <p class="muted small">ทุกท่าวาดตามภาพที่เลือก · "ลดรายละเอียด" = วาดภาพล่าสุดใหม่ให้คลีนขึ้น ภาพเดิมยังเก็บไว้ให้เลือก</p>
     <div class="masters" id="masters" hidden></div>
     <div class="bigImg"><img id="masterImg" alt="ภาพ Master"></div>
     <p class="muted small" id="masterInfo"></p>
-    <div class="row end"><button class="btn" id="reMaster" type="button">สร้าง Master ใหม่</button><button class="btn" id="goClean" type="button">ลดรายละเอียด</button><button class="btn primary" id="goSheet" type="button">สร้าง sprite sheet จากภาพที่เลือก</button></div>
+    <div class="row end"><button class="btn" id="reMaster" type="button">สร้าง Master ใหม่</button><button class="btn" id="goClean" type="button">ลดรายละเอียด</button><button class="btn primary" id="goSheet" type="button">✦ สร้างน้องจากภาพนี้ ✦</button></div>
   </section>
 
   <section class="card step" id="step3" hidden>
-    <h2><span class="num">3</span> ตรวจท่าทาง แล้วส่งขึ้นออนไลน์</h2>
+    <h2>ตรวจท่าทางของน้อง</h2>
     <details><summary class="small">ดู sprite sheet ต้นฉบับ</summary><div class="bigImg"><img id="sheetImg" alt="sprite sheet"></div></details>
     <div id="cutWarn" class="warnBox" hidden></div>
     <p class="muted small">แตะภาพเพื่อเลือกภาพที่จะแก้ แล้วพิมพ์อธิบายด้านล่าง</p>
@@ -97,17 +99,17 @@
   </section>
 
   <section class="card" id="secDone" hidden>
-    <h2>ส่งขึ้นออนไลน์แล้ว</h2>
+    <h2>Summon สำเร็จ!</h2>
     <p id="doneText"></p>
     <p class="muted small">ที่คอม: CatPet (v74 ขึ้นไป) ดึงน้องตัวนี้มาเองภายในไม่กี่นาที ดูได้ที่ Pets (ติ๊ก "ให้เพื่อนเห็น" ถ้าอยากให้เพื่อนเห็น)</p>
-    <div class="row end"><button class="btn primary" id="again" type="button">สร้างตัวใหม่</button></div>
+    <div class="row end"><button class="btn primary" id="again" type="button">✦ Summon ตัวใหม่ ✦</button></div>
   </section>
 
   <p id="err" class="errBox" hidden></p>
 </main>
 
 <div id="busy" class="busy" hidden>
-  <div class="spin"></div><span id="busyText">กำลังทำงาน…</span>
+  <div class="busyCard"><img src="summon/card-back.webp" alt=""></div><div class="spin"></div><span id="busyText">กำลังทำงาน…</span>
   <p class="small" id="busyHint">เปิดหน้าจอค้างไว้ อย่าสลับไปแอปอื่นจนกว่าจะเสร็จ</p>
   <button class="btn small" id="cancelRun" type="button">ยกเลิก</button>
 </div>

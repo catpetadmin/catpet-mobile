@@ -10,7 +10,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 "CatUI", system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif;   /* v78.3: the desktop fonts (fonts.css) */
   padding: env(safe-area-inset-top) 0 calc(56px + env(safe-area-inset-bottom)); }
 .top { display: flex; align-items: center; gap: 12px; padding: 14px 16px 6px; max-width: 640px; margin: 0 auto; }
 .top .logo { width: 42px; height: 42px; border-radius: 12px; }
@@ -71,3 +71,60 @@ textarea { resize: vertical; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spentBar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); font-size: 12.5px; color: var(--ink-soft); text-align: center; }
 [hidden] { display: none !important; }
+
+/* ---------- v78 (owner): Summon look - the magic room, parchment boxes, the summon card (pictures in summon/) ---------- */
+body.summon { --bg: #1a0e28; --card: #fdf4e0; --ink: #4a2a63; --ink-soft: #8a6f99; --line: #dcc59c; --blue: #5b2a86; --blue-soft: #f3e3c3;
+  --red: #c0394f; --red-soft: #fff1f3; --amber: #fff1c9; --amber-ink: #7a5a00; color-scheme: light; color: var(--ink);
+  background: #1a0e28 url("summon/bg.webp") 30% 0 / cover fixed no-repeat; }
+body.summon::before { content: ""; position: fixed; inset: 0; background: linear-gradient(rgba(22,10,34,.55), rgba(22,10,34,.35) 40%, rgba(22,10,34,.7)); z-index: -1; }
+body.summon .top { color: #f7e3b5; }
+body.summon .top h1 { text-shadow: 0 0 10px rgba(240,191,90,.7); }
+body.summon .top .muted { color: #e2cfa6; }
+body.summon .top .linkBtn { color: #f2d9a2; }
+body.summon .card { border: 7px solid #5b2a86; box-shadow: inset 0 0 0 2.5px #f0bf5a, 0 0 0 2.5px #c98a2a, 0 14px 30px rgba(0,0,0,.45); border-radius: 24px; position: relative; }
+body.summon .card > h2 { justify-content: center; margin: -2px auto 14px; width: fit-content; padding: 6px 26px; border-radius: 14px; background: linear-gradient(#5e3463, #4a2650);
+  border: 2.5px solid #f0bf5a; color: #fff3d2; font-size: 16px; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+body.summon .card > h2::before, body.summon .card > h2::after { content: "✦"; color: #f0bf5a; font-size: 13px; }
+body.summon label { color: #3b1a5c; }
+body.summon input, body.summon select, body.summon textarea { background: #fffaf0; border: 2px solid var(--line); border-radius: 22px; }
+body.summon textarea { border-radius: 18px; }
+body.summon .btn { border-radius: 99px; background: linear-gradient(#fffaf0, #f6e6c4); color: #3b1a5c; border: 2px solid #c98a2a; box-shadow: 0 3px 0 #b88a4a; }
+body.summon .btn.primary { background: linear-gradient(#8a4fc8, #5b2a86 55%, #46206b); color: #fff6da; border-color: #f0bf5a; box-shadow: 0 3px 0 #2e1347, 0 0 16px rgba(170,110,255,.45); }
+body.summon .linkBtn { color: #5b2a86; }
+body.summon .spentBar { background: rgba(40,18,60,.92); color: #f2d9a2; border-top: 1.5px solid #c98a2a; }
+body.summon .errBox { border: 2px solid #e08a98; }
+/* the summon card: card front behind, the gold frame over the photo, the + button until there is a photo */
+body.summon .slot.card { display: block; width: min(72vw, 300px); aspect-ratio: 760 / 1177; margin: 4px auto 6px; border: 0; border-radius: 0; overflow: visible;
+  background: url("summon/card-front.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+body.summon .slot.card img { inset: 7.2% auto auto 4.4%; width: 91.2%; height: 86.9%; object-fit: cover; }   /* the frame's window */
+body.summon .slot.card::after { content: ""; position: absolute; inset: 0; background: url("summon/card-frame.webp") 0 0 / 100% 100% no-repeat; opacity: 0; pointer-events: none; }
+body.summon .slot.card.has::after { opacity: 1; }
+body.summon .slot.card::before { content: ""; position: absolute; left: 50%; top: 50%; width: 32%; aspect-ratio: 1; transform: translate(-50%, -50%); background: url("summon/btn-add.webp") center / contain no-repeat;
+  animation: sumPulse 2s ease-in-out infinite; }
+body.summon .slot.card.has::before { display: none; }
+@keyframes sumPulse { 50% { filter: drop-shadow(0 0 14px rgba(240,191,90,1)); } }
+body.summon .slot.card span { position: absolute; left: -20px; right: -20px; bottom: -30px; text-align: center; color: #5b2a86; font-size: 13px; background: none; }
+body.summon .slot.card.has span { display: none; }
+body.summon .slot.card .x { top: 2%; right: 2%; z-index: 2; background: #c0394f; color: #fff; }
+body.summon .slot.card + .more { margin-top: 34px; }
+body.summon .more { display: flex; align-items: center; gap: 10px; }
+body.summon .more > span { flex: 1; color: var(--ink-soft); }
+body.summon .more .slot { width: 64px; height: 76px; aspect-ratio: auto; border-radius: 14px; background: #fffaf0; flex: 0 0 auto; }
+body.summon .more .slot span { color: #5b2a86; }
+/* Master pictures: small summon cards */
+body.summon .masters { justify-content: center; }
+body.summon .masters figure { flex: 0 0 30%; background: none; padding: 0; }
+body.summon .masters .mc { position: relative; aspect-ratio: 760 / 1177; background: url("summon/card-front.webp") 0 0 / 100% 100% no-repeat; }
+body.summon .masters .mc::after { content: ""; position: absolute; inset: 0; background: url("summon/card-frame.webp") 0 0 / 100% 100% no-repeat; }
+body.summon .masters .mc img { position: absolute; inset: 10% 7% 8%; width: 86%; height: 82%; object-fit: contain; }
+body.summon .masters figure.on { outline: 0; }
+body.summon .masters figure.on .mc { filter: drop-shadow(0 0 8px rgba(240,191,90,1)) drop-shadow(0 0 16px rgba(170,110,255,.8)); }
+body.summon .bigImg { background: radial-gradient(circle at 50% 55%, rgba(255,230,160,.6), rgba(255,230,160,0) 65%), linear-gradient(#3b1a5c, #5b2a86); border: 3px solid #f0bf5a; }
+/* busy: the card turned over, floating and glowing */
+body.summon .busy { background: rgba(20,8,32,.82); }
+body.summon .busy .spin { display: none; }
+.busyCard { display: none; }
+body.summon .busyCard { display: block; width: min(46vw, 190px); perspective: 900px; }
+body.summon .busyCard img { width: 100%; display: block; animation: sumFlip 2.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(200,140,255,.95)) drop-shadow(0 0 40px rgba(160,90,255,.7)); }
+@keyframes sumFlip { 0% { transform: rotateY(0) translateY(0); } 50% { transform: rotateY(180deg) translateY(-10px); } 100% { transform: rotateY(360deg) translateY(0); } }
+body.summon #busyText { font-weight: 800; font-size: 16px; color: #f7e3b5; text-shadow: 0 0 10px rgba(200,140,255,.9); }
