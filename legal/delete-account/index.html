@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="th" data-title-th="ขอลบบัญชี · CatPet" data-title-en="Delete account · CatPet"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ขอลบบัญชี · CatPet</title><link rel="stylesheet" href="../site.css"><script src="../lang.js"></script></head><body>
+<div class="top"><b>CatPet</b><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-l="th">ไทย</button><button type="button" data-l="en">English</button></div></div>
+<main class="small">
+  <h1><span lang="th">ขอลบบัญชี CatPet</span><span lang="en">Delete your CatPet account</span></h1>
+  <p><span lang="th">สำหรับคนที่ลบแอปไปแล้ว · ลบแล้วกู้คืนได้ภายใน 7 วัน แค่เข้าสู่ระบบในแอปอีกครั้ง เลย 7 วันข้อมูลบนเซิร์ฟเวอร์ถูกลบถาวร</span><span lang="en">For players who already removed the app. You can undo this within 7 days by signing in to the app again. After 7 days your data on our server is deleted permanently.</span></p>
+  <div id="step1">
+    <p class="step"><span lang="th">ขั้น 1 จาก 2 · ยืนยันว่าเป็นบัญชีของคุณ</span><span lang="en">Step 1 of 2 · Show that the account is yours</span></p>
+    <button class="g" id="google" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span><span lang="th">เข้าด้วย Google</span><span lang="en">Sign in with Google</span></span></button>
+    <div class="or"><span lang="th">หรือ</span><span lang="en">or</span></div>
+    <label for="email"><span lang="th">อีเมลที่ใช้สมัคร</span><span lang="en">The email of your account</span></label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    <div id="codeRow" hidden><label for="code"><span lang="th">รหัส 6 หลักจากอีเมล</span><span lang="en">The 6-digit code from the email</span></label><input id="code" inputmode="numeric" autocomplete="one-time-code"></div>
+    <p class="tip"><span lang="th">ส่งรหัส 6 หลักไปยืนยันก่อน แล้วลบแบบเดียวกับในแอป (กู้คืนได้ 7 วัน)</span><span lang="en">We send a 6-digit code first. The account is then deleted the same way as in the app (7 days to undo).</span></p>
+    <button class="g" id="send" type="button"><span id="sendA"><span lang="th">ส่งรหัส</span><span lang="en">Send the code</span></span><span id="sendB" hidden><span lang="th">ยืนยันรหัส</span><span lang="en">Confirm the code</span></span></button>
+  </div>
+  <div id="step2" hidden>
+    <p class="step"><span lang="th">ขั้น 2 จาก 2 · ยืนยันการลบ</span><span lang="en">Step 2 of 2 · Confirm</span></p>
+    <p id="who"></p><label for="typed"><span lang="th">พิมพ์ ลบ เพื่อยืนยัน</span><span lang="en">Type DELETE to confirm</span></label><input id="typed" maxlength="6" autocomplete="off">
+    <button class="del" id="del" type="button" disabled><span lang="th">ขอลบบัญชี</span><span lang="en">Delete my account</span></button>
+  </div>
+  <p class="tip"><span lang="th">Guest ลบผ่านเว็บไม่ได้ (ไม่มีอีเมล) ข้อมูลหายเองหลังไม่เปิด 30 วัน</span><span lang="en">A Guest account has no email, so it cannot be deleted here. It is deleted by itself after 30 days without opening the game.</span></p>
+  <div class="msg" id="msg" role="status" hidden></div>
+</main>
+<nav class="foot"><a href="../privacy/"><span lang="th">นโยบายความเป็นส่วนตัว</span><span lang="en">Privacy Policy</span></a><a href="../terms/"><span lang="th">ข้อตกลงการใช้งาน</span><span lang="en">Terms of Service</span></a><a href="../delete-account/" aria-current="page"><span lang="th">ขอลบบัญชี</span><span lang="en">Delete account</span></a></nav>
+<script>
+const SUPABASE_URL = 'https://tbswwyiztpddmybjngdz.supabase.co', ANON_KEY = 'sb_publishable_EVJq9UWPTcVUKXxv3uRLAg_mKbgrU5A';   // public values (as in online-server.json)
+const $ = (id) => document.getElementById(id), H = { apikey: ANON_KEY, 'Content-Type': 'application/json' };
+let token = null; const T = (th, en) => (document.documentElement.dataset.lang === 'en' ? en : th);
+const say = (t) => { $('msg').hidden = !t; $('msg').textContent = t || ''; };
+async function call(p, body, auth) {
+  const r = await fetch(SUPABASE_URL + p, { method: 'POST', headers: auth ? { ...H, Authorization: 'Bearer ' + auth } : H, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && (j.message || j.msg || j.error_description)) || T('ไม่สำเร็จ', 'It did not work')); return j;
+}
+function signedIn(t, email) { token = t; $('step1').hidden = true; $('step2').hidden = false; $('who').textContent = T('บัญชี ', 'Account ') + (email || ''); say(''); }
+$('google').onclick = () => { location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`; };
+$('send').onclick = async () => {
+  try {
+    if ($('codeRow').hidden) { await call('/auth/v1/otp', { email: $('email').value.trim().toLowerCase(), create_user: false }); $('codeRow').hidden = false; $('sendA').hidden = true; $('sendB').hidden = false; say(T('ส่งรหัสแล้ว ดูในอีเมล', 'The code is on its way. Check your email.')); return; }
+    const d = await call('/auth/v1/verify', { type: 'email', email: $('email').value.trim().toLowerCase(), token: $('code').value.trim() });
+    signedIn(d.access_token, d.user && d.user.email);
+  } catch (e) { say(e.message); }
+};
+$('typed').oninput = () => { $('del').disabled = !token || !['ลบ', 'DELETE'].includes($('typed').value.trim().toUpperCase()); };
+$('del').onclick = async () => {
+  try { const a = await call('/rest/v1/rpc/account_delete', {}, token);
+    const day = new Date(a.delete_at).toLocaleDateString(T('th-TH', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+    say(T('รับคำขอแล้ว บัญชีจะถูกลบถาวรวันที่ ' + day + ' · เปลี่ยนใจ: เข้าสู่ระบบในแอปก่อนวันนั้น', 'Done. Your account will be deleted permanently on ' + day + '. Changed your mind? Sign in to the app before then.')); $('del').disabled = true; $('typed').disabled = true;
+  } catch (e) { say(e.message); }
+};
+{ const h = new URLSearchParams(location.hash.slice(1)); if (h.get('access_token')) { history.replaceState(null, '', location.pathname); addEventListener('DOMContentLoaded', () => signedIn(h.get('access_token'), '')); } }
+</script></body></html>

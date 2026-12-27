@@ -1,0 +1,44 @@
+/* The public pages of CatPet (privacy, terms, delete-account): one look, the colours of the delete-account page (v111). */
+@font-face { font-family: CatUI; font-weight: 400; font-display: swap; src: url(fonts/mulish-latin-400-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: CatUI; font-weight: 600; font-display: swap; src: url(fonts/mulish-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: CatUI; font-weight: 700; font-display: swap; src: url(fonts/mulish-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: CatUI; font-weight: 400; font-display: swap; src: url(fonts/noto-sans-thai-thai-400-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: CatUI; font-weight: 600; font-display: swap; src: url(fonts/noto-sans-thai-thai-600-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+@font-face { font-family: CatUI; font-weight: 700; font-display: swap; src: url(fonts/noto-sans-thai-thai-700-normal.woff2) format("woff2"); unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC; }
+:root { --ink: #26283a; --muted: #5d6178; --line: #e4e6f2; --blue: #4453d6; --bad: #b4233c; --badbg: #fde8ec; --chip: #f3f4fb; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 16px/1.65 CatUI, sans-serif; color: var(--ink); background: #f3f3fb linear-gradient(160deg, #eef0ff, #fbeef6) fixed; min-height: 100vh; padding: 20px 16px 40px; overflow-wrap: break-word; }
+button, input { font: inherit; }
+html[data-lang=th] [lang=en], html[data-lang=en] [lang=th] { display: none; }
+.top { max-width: 760px; margin: 0 auto 14px; display: flex; align-items: center; justify-content: space-between; }
+.top b { font-size: 18px; font-weight: 700; }
+.lang { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.lang button { border: 0; background: none; color: var(--muted); min-width: 64px; height: 38px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.lang button[aria-pressed=true] { background: var(--blue); color: #fff; }
+:focus-visible { outline: 3px solid #9aa6ff; outline-offset: 2px; }
+main { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 24px; box-shadow: 0 20px 50px rgba(60,70,140,.12); padding: 32px 36px 36px; }
+main.small { max-width: 440px; padding: 28px 24px; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0 0 10px; } h2 { font-size: 18px; line-height: 1.4; margin: 30px 0 8px; }
+p { margin: 0 0 12px; } ul { margin: 0 0 12px; padding-left: 22px; } li { margin: 0 0 8px; } a { color: var(--blue); }
+.meta { background: var(--chip); border-radius: 14px; padding: 12px 16px; font-size: 14.5px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; margin: 0 0 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); } th { background: var(--chip); font-weight: 700; }
+mark { background: #ffe9a8; border-radius: 5px; padding: 0 5px; }
+.foot { max-width: 760px; margin: 18px auto 0; font-size: 14px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 18px; } .foot a { display: inline-block; padding: 8px 0; } .foot a[aria-current] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.short { background: #eef1ff; border-radius: 14px; padding: 14px 16px 6px; margin: 0 0 12px; } .short h2 { margin: 0 0 6px; font-size: 16px; } .short li { margin-bottom: 6px; }
+.toc { border: 1px solid var(--line); border-radius: 14px; margin: 0 0 8px; } .toc summary { cursor: pointer; padding: 11px 16px; font-weight: 600; min-height: 46px; } .toc ol { margin: 0; padding: 0 16px 10px 38px; } .toc li { margin: 0; } .toc li a { display: block; padding: 7px 0; }
+h2[id] { scroll-margin-top: 14px; }
+@media (max-width: 600px) {
+  main { padding: 24px 18px 26px; border-radius: 20px; } h1 { font-size: 23px; }
+  table, tbody, tr, td { display: block; } thead { display: none; } tr { border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 0 0 10px; }
+  td { border: 0; padding: 2px 0; } td:first-child { font-weight: 700; } td + td { color: var(--muted); } td[data-h]::before { content: attr(data-h) ": "; color: var(--ink); font-weight: 600; }
+}
+/* delete-account */
+#step1 { margin-bottom: 16px; } .step { font-size: 14px; font-weight: 600; color: var(--blue); margin: 18px 0 10px; } .g { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); } .g svg { width: 20px; height: 20px; flex: none; } #send { background: var(--blue); border-color: var(--blue); color: #fff; }
+.g { width: 100%; height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 18px 0; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+label { font-size: 14px; font-weight: 600; } input { width: 100%; height: 46px; border: 1px solid #c9cde4; border-radius: 12px; padding: 0 12px; margin: 6px 0 8px; font-size: 16px; }
+.tip { font-size: 13.5px; color: var(--muted); }
+.del { width: 100%; height: 48px; border-radius: 14px; border: 0; background: var(--badbg); color: var(--bad); font-weight: 700; margin: 14px 0; } .del:not(:disabled) { background: var(--bad); color: #fff; cursor: pointer; }
+.msg { background: var(--chip); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
