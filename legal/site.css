@@ -39,6 +39,7 @@ h2[id] { scroll-margin-top: 14px; }
 .g { width: 100%; height: 48px; border-radius: 14px; border: 1px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; }
 .or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 18px 0; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 label { font-size: 14px; font-weight: 600; } input { width: 100%; height: 46px; border: 1px solid #c9cde4; border-radius: 12px; padding: 0 12px; margin: 6px 0 8px; font-size: 16px; }
+.link { border: 0; background: none; padding: 6px 0; color: var(--blue); text-decoration: underline; cursor: pointer; } #who { margin: 0; font-weight: 600; }
 .tip { font-size: 13.5px; color: var(--muted); }
 .del { width: 100%; height: 48px; border-radius: 14px; border: 0; background: var(--badbg); color: var(--bad); font-weight: 700; margin: 14px 0; } .del:not(:disabled) { background: var(--bad); color: #fff; cursor: pointer; }
 .msg { background: var(--chip); border-radius: 12px; padding: 10px 12px; font-size: 14px; }

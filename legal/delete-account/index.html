@@ -17,7 +17,7 @@
   </div>
   <div id="step2" hidden>
     <p class="step"><span lang="th">ขั้น 2 จาก 2 · ยืนยันการลบ</span><span lang="en">Step 2 of 2 · Confirm</span></p>
-    <p id="who"></p><label for="typed"><span lang="th">พิมพ์ ลบ เพื่อยืนยัน</span><span lang="en">Type DELETE to confirm</span></label><input id="typed" maxlength="6" autocomplete="off">
+    <p id="who"></p><p class="tip"><button class="link" id="other" type="button"><span lang="th">ไม่ใช่บัญชีนี้? เข้าด้วยบัญชีอื่น</span><span lang="en">Not this account? Use another one</span></button></p><label for="typed"><span lang="th">พิมพ์ ลบ เพื่อยืนยัน</span><span lang="en">Type DELETE to confirm</span></label><input id="typed" maxlength="6" autocomplete="off">
     <button class="del" id="del" type="button" disabled><span lang="th">ขอลบบัญชี</span><span lang="en">Delete my account</span></button>
   </div>
   <p class="tip"><span lang="th">Guest ลบผ่านเว็บไม่ได้ (ไม่มีอีเมล) ข้อมูลหายเองหลังไม่เปิด 30 วัน</span><span lang="en">A Guest account has no email, so it cannot be deleted here. It is deleted by itself after 30 days without opening the game.</span></p>
@@ -33,8 +33,15 @@ async function call(p, body, auth) {
   const r = await fetch(SUPABASE_URL + p, { method: 'POST', headers: auth ? { ...H, Authorization: 'Bearer ' + auth } : H, body: JSON.stringify(body || {}) });
   const j = await r.json().catch(() => null); if (!r.ok) throw new Error((j && (j.message || j.msg || j.error_description)) || T('ไม่สำเร็จ', 'It did not work')); return j;
 }
-function signedIn(t, email) { token = t; $('step1').hidden = true; $('step2').hidden = false; $('who').textContent = T('บัญชี ', 'Account ') + (email || ''); say(''); }
-$('google').onclick = () => { location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`; };
+// step 2 never opens without the account's email on it: the player must see which account goes
+let mail = '';
+const who = () => { $('who').textContent = T('บัญชี ', 'Account ') + mail; };
+function signedIn(t, email) { if (!t || !email) return back(T('ดูอีเมลของบัญชีไม่สำเร็จ ลองเข้าใหม่อีกครั้ง', 'We could not read the email of this account. Please sign in again.')); token = t; mail = email; $('step1').hidden = true; $('step2').hidden = false; who(); say(''); }
+function back(msg) { token = null; mail = ''; $('step2').hidden = true; $('step1').hidden = false; $('typed').value = ''; $('typed').disabled = false; $('del').disabled = true; $('code').value = ''; $('codeRow').hidden = true; $('sendA').hidden = false; $('sendB').hidden = true; say(msg); }
+async function fromGoogle(t) { $('step1').hidden = true; say(T('กำลังดูบัญชีของคุณ…', 'Reading your account…')); let email = ''; try { const r = await fetch(SUPABASE_URL + '/auth/v1/user', { headers: { ...H, Authorization: 'Bearer ' + t } }); if (r.ok) email = (await r.json()).email || ''; } catch {} signedIn(t, email); }
+$('other').onclick = () => back('');
+addEventListener('lang', () => { if (mail) who(); });
+$('google').onclick = () => { location.href = `${SUPABASE_URL}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`; };
 $('send').onclick = async () => {
   try {
     if ($('codeRow').hidden) { await call('/auth/v1/otp', { email: $('email').value.trim().toLowerCase(), create_user: false }); $('codeRow').hidden = false; $('sendA').hidden = true; $('sendB').hidden = false; say(T('ส่งรหัสแล้ว ดูในอีเมล', 'The code is on its way. Check your email.')); return; }
@@ -46,8 +53,8 @@ $('typed').oninput = () => { $('del').disabled = !token || !['ลบ', 'DELETE']
 $('del').onclick = async () => {
   try { const a = await call('/rest/v1/rpc/account_delete', {}, token);
     const day = new Date(a.delete_at).toLocaleDateString(T('th-TH', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
-    say(T('รับคำขอแล้ว บัญชีจะถูกลบถาวรวันที่ ' + day + ' · เปลี่ยนใจ: เข้าสู่ระบบในแอปก่อนวันนั้น', 'Done. Your account will be deleted permanently on ' + day + '. Changed your mind? Sign in to the app before then.')); $('del').disabled = true; $('typed').disabled = true;
+    say(T('รับคำขอแล้ว บัญชีจะถูกลบถาวรวันที่ ' + day + ' · เปลี่ยนใจ: เข้าสู่ระบบในแอปก่อนวันนั้น', 'Done. Your account will be deleted permanently on ' + day + '. Changed your mind? Sign in to the app before then.')); $('del').disabled = true; $('typed').disabled = true; $('other').hidden = true;
   } catch (e) { say(e.message); }
 };
-{ const h = new URLSearchParams(location.hash.slice(1)); if (h.get('access_token')) { history.replaceState(null, '', location.pathname); addEventListener('DOMContentLoaded', () => signedIn(h.get('access_token'), '')); } }
+{ const h = new URLSearchParams(location.hash.slice(1)); if (h.get('access_token')) { history.replaceState(null, '', location.pathname); addEventListener('DOMContentLoaded', () => fromGoogle(h.get('access_token'))); } }
 </script></body></html>
